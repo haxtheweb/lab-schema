@@ -107,7 +107,7 @@ Text fields are one line of plain text, with something in them besides spaces. T
 - **`needs` is the lab's own claim.** The host can't check it. A Workbench and a host **must** show it, and say that it is the lab's claim, before anything from the lab loads.
 - A lab **should** keep its own claim, for example with a `Content-Security-Policy` whose `connect-src` matches `network`.
 - A lab that needs more than 20 origins says so in its `description` instead of listing them.
-- **`network` never names this computer or a local network**: no `localhost`, `*.localhost` or `*.local` host, and no loopback, private, link-local or shared address range. Reaching the learner's computer is only `localAI`.
+- **`network` never names this computer or a local network**: no `localhost`, `*.localhost` or `*.local` host (with or without a trailing dot); no IPv4 loopback, private, link-local, shared, multicast or broadcast address; no IPv6 unspecified, loopback, IPv4-compatible, IPv4-mapped, unique local, link-local, site-local or multicast address; and no NAT64 (`64:ff9b::/96`) or 6to4 (`2002::/16`) address that carries a local IPv4 address. Reaching the learner's computer is only `localAI`.
 
 ### Picking a lab
 
@@ -116,6 +116,7 @@ A site picks a lab by three values: the **manifest's address**, the lab's **`id`
 - **One lab, no `id` needed.** When the manifest lists exactly one lab, a site **may** leave out the `id`, and the host uses that lab.
 - **More than one, the `id` is required.** A host refuses a site that names no `id` for a manifest with more than one lab, or names an `id` the manifest doesn't list. It never guesses.
 - A site **should** store the `id` even for a one-lab manifest, so it keeps working if the publisher adds a lab later.
+- A publisher **should not** add a lab to a manifest that lists one lab and is already in use. Pages saved without an `id` stop working when a second lab appears, because a host doesn't guess. Serve the new lab from a new origin's manifest, or tell site authors to add the `id` first (see [Open questions](#open-questions)).
 
 ### Pinning a version
 
@@ -280,3 +281,4 @@ For https://github.com/haxtheweb/issues/issues/3494, before this spec is final:
 4. **Trust lists for lab origins.** No trust list covers lab origins yet. Should hax.cloud's and organizations' signed trust lists certify lab publishers, the way they certify Waypoints and Kit suppliers?
 5. **xAPI.** Should a host record outcomes as xAPI statements, one per check? The HAX lead noted that xAPI recording needs deciding first, so version 1 only shows outcomes, and never counts them.
 6. **Camera.** Version 1 never gives an embedded lab a camera. Should a later version let a host delegate `camera` when `needs.camera` is `true` and the learner agrees?
+7. **A default lab.** A page that names only a manifest address works while the manifest lists one lab, and breaks when a second is added, because a host must not guess. Should a manifest be able to name a default lab, for example `"default": "<id>"`, for pages saved without an `id`? Until that is decided, a publisher that adds labs to an existing manifest breaks those pages.
