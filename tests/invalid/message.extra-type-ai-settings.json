@@ -1,0 +1,7 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "ai-settings",
+  "provider": "openrouter",
+  "key": "sk-or-0000"
+}

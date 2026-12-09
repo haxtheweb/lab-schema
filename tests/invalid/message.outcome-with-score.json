@@ -1,0 +1,8 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "outcome",
+  "goal": "find-patient-zero",
+  "result": "met",
+  "score": 1
+}
