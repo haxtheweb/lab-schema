@@ -7,7 +7,9 @@
   "required": ["haxLab", "publisher", "labs"],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "haxLab": {
       "description": "Major version of the lab spec this manifest follows.",
       "const": 1
@@ -19,9 +21,18 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "allOf": [{ "$ref": "#/$defs/line" }, { "maxLength": 200 }]
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 200
+            }
+          ]
         },
-        "url": { "$ref": "#/$defs/link" }
+        "url": {
+          "$ref": "#/$defs/link"
+        }
       }
     },
     "labs": {
@@ -29,7 +40,9 @@
       "type": "array",
       "minItems": 1,
       "maxItems": 100,
-      "items": { "$ref": "#/$defs/lab" }
+      "items": {
+        "$ref": "#/$defs/lab"
+      }
     }
   },
   "$defs": {
@@ -47,17 +60,31 @@
     },
     "link": {
       "description": "A reference link, such as an author's page or a license. It may point anywhere, because nothing is loaded from it.",
-      "allOf": [{ "$ref": "#/$defs/address" }, { "format": "uri" }]
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "format": "uri"
+        }
+      ]
     },
     "ownAddress": {
       "description": "An address the host loads. It must be on the manifest's own origin (scripts/rules.mjs).",
-      "allOf": [{ "$ref": "#/$defs/address" }, { "format": "uri" }]
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "format": "uri"
+        }
+      ]
     },
     "origin": {
-      "description": "A serialized origin: scheme, host and port only, lower case, no path.",
+      "description": "An internet origin: https, host and optional port, lower case, no path. Never this computer or a local network: reaching those is only needs.localAI (scripts/rules.mjs refuses loopback and private-range hosts).",
       "type": "string",
       "maxLength": 300,
-      "pattern": "^(https://([a-z0-9-]+\\.)*[a-z0-9-]+|https://\\[[0-9a-f:.]+\\]|http://(localhost|127\\.0\\.0\\.1|\\[::1\\]))(:[0-9]{1,5})?$"
+      "pattern": "^https://(([a-z0-9-]+\\.)*[a-z0-9-]+|\\[[0-9a-f:.]+\\])(:[0-9]{1,5})?$"
     },
     "id": {
       "type": "string",
@@ -79,7 +106,14 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
         },
         "label": {
-          "allOf": [{ "$ref": "#/$defs/line" }, { "maxLength": 200 }]
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 200
+            }
+          ]
         }
       }
     },
@@ -94,10 +128,24 @@
         },
         "name": {
           "description": "Shown to people.",
-          "allOf": [{ "$ref": "#/$defs/line" }, { "maxLength": 120 }]
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 120
+            }
+          ]
         },
         "description": {
-          "allOf": [{ "$ref": "#/$defs/line" }, { "maxLength": 500 }]
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 500
+            }
+          ]
         },
         "icon": {
           "description": "A square image, on the manifest's own origin.",
@@ -110,9 +158,18 @@
           "additionalProperties": false,
           "properties": {
             "name": {
-              "allOf": [{ "$ref": "#/$defs/line" }, { "maxLength": 200 }]
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "maxLength": 200
+                }
+              ]
             },
-            "url": { "$ref": "#/$defs/link" }
+            "url": {
+              "$ref": "#/$defs/link"
+            }
           }
         },
         "license": {
@@ -126,7 +183,9 @@
               "maxLength": 100,
               "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$"
             },
-            "url": { "$ref": "#/$defs/link" }
+            "url": {
+              "$ref": "#/$defs/link"
+            }
           }
         },
         "cost": {
@@ -144,8 +203,12 @@
         "versions": {
           "description": "Where each version lives, with {version} in place of the version. After the version goes in, it must be on the manifest's own origin.",
           "allOf": [
-            { "$ref": "#/$defs/address" },
-            { "pattern": "\\{version\\}" }
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "pattern": "\\{version\\}"
+            }
           ]
         },
         "size": {
@@ -171,19 +234,28 @@
           "additionalProperties": false,
           "properties": {
             "network": {
-              "description": "Where the lab connects: \"self\" (its own origin) or other origins.",
+              "description": "The internet origins the lab connects to: \"self\" (its own origin) or other https origins. Never this computer or a local network.",
               "type": "array",
               "maxItems": 20,
               "uniqueItems": true,
               "items": {
-                "anyOf": [{ "const": "self" }, { "$ref": "#/$defs/origin" }]
+                "anyOf": [
+                  {
+                    "const": "self"
+                  },
+                  {
+                    "$ref": "#/$defs/origin"
+                  }
+                ]
               }
             },
             "localAI": {
               "description": "The lab may reach an AI app on the learner's computer, such as Ollama.",
               "type": "boolean"
             },
-            "camera": { "type": "boolean" }
+            "camera": {
+              "type": "boolean"
+            }
           }
         },
         "protocol": {
@@ -191,13 +263,18 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "integer", "minimum": 1 }
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
         },
         "goals": {
           "description": "The goals the lab can report outcomes for. Each id is unique.",
           "type": "array",
           "maxItems": 50,
-          "items": { "$ref": "#/$defs/goal" }
+          "items": {
+            "$ref": "#/$defs/goal"
+          }
         }
       }
     }

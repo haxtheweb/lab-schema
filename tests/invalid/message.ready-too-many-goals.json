@@ -4,157 +4,208 @@
   "type": "ready",
   "goals": [
     {
-      "id": "g0"
+      "id": "g0",
+      "label": "Goal 0"
     },
     {
-      "id": "g1"
+      "id": "g1",
+      "label": "Goal 1"
     },
     {
-      "id": "g2"
+      "id": "g2",
+      "label": "Goal 2"
     },
     {
-      "id": "g3"
+      "id": "g3",
+      "label": "Goal 3"
     },
     {
-      "id": "g4"
+      "id": "g4",
+      "label": "Goal 4"
     },
     {
-      "id": "g5"
+      "id": "g5",
+      "label": "Goal 5"
     },
     {
-      "id": "g6"
+      "id": "g6",
+      "label": "Goal 6"
     },
     {
-      "id": "g7"
+      "id": "g7",
+      "label": "Goal 7"
     },
     {
-      "id": "g8"
+      "id": "g8",
+      "label": "Goal 8"
     },
     {
-      "id": "g9"
+      "id": "g9",
+      "label": "Goal 9"
     },
     {
-      "id": "g10"
+      "id": "g10",
+      "label": "Goal 10"
     },
     {
-      "id": "g11"
+      "id": "g11",
+      "label": "Goal 11"
     },
     {
-      "id": "g12"
+      "id": "g12",
+      "label": "Goal 12"
     },
     {
-      "id": "g13"
+      "id": "g13",
+      "label": "Goal 13"
     },
     {
-      "id": "g14"
+      "id": "g14",
+      "label": "Goal 14"
     },
     {
-      "id": "g15"
+      "id": "g15",
+      "label": "Goal 15"
     },
     {
-      "id": "g16"
+      "id": "g16",
+      "label": "Goal 16"
     },
     {
-      "id": "g17"
+      "id": "g17",
+      "label": "Goal 17"
     },
     {
-      "id": "g18"
+      "id": "g18",
+      "label": "Goal 18"
     },
     {
-      "id": "g19"
+      "id": "g19",
+      "label": "Goal 19"
     },
     {
-      "id": "g20"
+      "id": "g20",
+      "label": "Goal 20"
     },
     {
-      "id": "g21"
+      "id": "g21",
+      "label": "Goal 21"
     },
     {
-      "id": "g22"
+      "id": "g22",
+      "label": "Goal 22"
     },
     {
-      "id": "g23"
+      "id": "g23",
+      "label": "Goal 23"
     },
     {
-      "id": "g24"
+      "id": "g24",
+      "label": "Goal 24"
     },
     {
-      "id": "g25"
+      "id": "g25",
+      "label": "Goal 25"
     },
     {
-      "id": "g26"
+      "id": "g26",
+      "label": "Goal 26"
     },
     {
-      "id": "g27"
+      "id": "g27",
+      "label": "Goal 27"
     },
     {
-      "id": "g28"
+      "id": "g28",
+      "label": "Goal 28"
     },
     {
-      "id": "g29"
+      "id": "g29",
+      "label": "Goal 29"
     },
     {
-      "id": "g30"
+      "id": "g30",
+      "label": "Goal 30"
     },
     {
-      "id": "g31"
+      "id": "g31",
+      "label": "Goal 31"
     },
     {
-      "id": "g32"
+      "id": "g32",
+      "label": "Goal 32"
     },
     {
-      "id": "g33"
+      "id": "g33",
+      "label": "Goal 33"
     },
     {
-      "id": "g34"
+      "id": "g34",
+      "label": "Goal 34"
     },
     {
-      "id": "g35"
+      "id": "g35",
+      "label": "Goal 35"
     },
     {
-      "id": "g36"
+      "id": "g36",
+      "label": "Goal 36"
     },
     {
-      "id": "g37"
+      "id": "g37",
+      "label": "Goal 37"
     },
     {
-      "id": "g38"
+      "id": "g38",
+      "label": "Goal 38"
     },
     {
-      "id": "g39"
+      "id": "g39",
+      "label": "Goal 39"
     },
     {
-      "id": "g40"
+      "id": "g40",
+      "label": "Goal 40"
     },
     {
-      "id": "g41"
+      "id": "g41",
+      "label": "Goal 41"
     },
     {
-      "id": "g42"
+      "id": "g42",
+      "label": "Goal 42"
     },
     {
-      "id": "g43"
+      "id": "g43",
+      "label": "Goal 43"
     },
     {
-      "id": "g44"
+      "id": "g44",
+      "label": "Goal 44"
     },
     {
-      "id": "g45"
+      "id": "g45",
+      "label": "Goal 45"
     },
     {
-      "id": "g46"
+      "id": "g46",
+      "label": "Goal 46"
     },
     {
-      "id": "g47"
+      "id": "g47",
+      "label": "Goal 47"
     },
     {
-      "id": "g48"
+      "id": "g48",
+      "label": "Goal 48"
     },
     {
-      "id": "g49"
+      "id": "g49",
+      "label": "Goal 49"
     },
     {
-      "id": "g50"
+      "id": "g50",
+      "label": "Goal 50"
     }
   ]
 }

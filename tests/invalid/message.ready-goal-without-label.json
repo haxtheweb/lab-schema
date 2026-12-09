@@ -1,0 +1,10 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "ready",
+  "goals": [
+    {
+      "id": "a"
+    }
+  ]
+}

@@ -10,7 +10,12 @@
 
 export const MANIFEST_PATH = "/.well-known/hax-lab.json";
 
-/** The protocol's caps, in characters unless named otherwise. SPEC.md, Size caps. */
+/**
+ * The protocol's caps. A character is a UTF-16 code unit, as JavaScript's
+ * String length counts it, so an emoji outside the Basic Multilingual Plane
+ * counts as two. JSON Schema's maxLength counts code points instead, so these
+ * are checked again here. SPEC.md, Size caps.
+ */
 export const LIMITS = Object.freeze({
   goals: 50,
   goalId: 64,
@@ -47,6 +52,53 @@ export function isOrigin(s) {
 }
 
 const isLoopback = (u) => u.protocol === "http:" && LOOPBACK.has(u.hostname);
+
+/** A lone surrogate: half of a pair, which no plain text carries. */
+const LONE =
+  /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+
+/**
+ * True when a host name is this computer or a local network: localhost and
+ * *.localhost, *.local, and the loopback, private, link-local, shared and
+ * unspecified IPv4 and IPv6 ranges. needs.network never lists these; reaching
+ * them is only needs.localAI.
+ */
+export function isLocalHost(hostname) {
+  const h = String(hostname).toLowerCase().replace(/\.$/, "");
+  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local")) {
+    return true;
+  }
+  const v4 = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168)
+    );
+  }
+  if (h.startsWith("[")) {
+    const v6 = h.slice(1, -1);
+    if (v6 === "::" || v6 === "::1") return true;
+    if (/^f[cd]/.test(v6) || /^fe[89ab]/.test(v6)) return true;
+    // an IPv4 address inside IPv6 (::ffff:a.b.c.d, which URL writes as hex)
+    if (v6.startsWith("::ffff:")) return true;
+  }
+  return false;
+}
+
+/** Problems with one text value: a lone surrogate, or more than max UTF-16 code units. */
+function textProblems(at, v, max, problems) {
+  if (typeof v !== "string") return;
+  if (LONE.test(v)) problems.push(`${at} has a lone surrogate`);
+  if (max && v.length > max) {
+    problems.push(`${at} is ${v.length} characters, more than ${max}`);
+  }
+}
 
 export function manifestProblems(m, manifestUrl) {
   const problems = [];
@@ -85,12 +137,18 @@ export function manifestProblems(m, manifestUrl) {
   if (m.publisher && typeof m.publisher.url === "string") {
     address("publisher.url", m.publisher.url, false);
   }
+  if (m.publisher)
+    textProblems("publisher.name", m.publisher.name, 200, problems);
   const ids = new Set();
   m.labs.forEach((lab, i) => {
     if (!lab || typeof lab !== "object") return;
     const at = `labs[${i}]`;
     if (ids.has(lab.id)) problems.push(`${at}.id ${lab.id} is listed twice`);
     ids.add(lab.id);
+    textProblems(`${at}.name`, lab.name, 120, problems);
+    textProblems(`${at}.description`, lab.description, 500, problems);
+    if (lab.author)
+      textProblems(`${at}.author.name`, lab.author.name, 200, problems);
     // what gets loaded stays on this origin
     if (typeof lab.url === "string") address(`${at}.url`, lab.url, true);
     if (typeof lab.icon === "string") address(`${at}.icon`, lab.icon, true);
@@ -112,10 +170,14 @@ export function manifestProblems(m, manifestUrl) {
     const network = lab.needs && lab.needs.network;
     if (Array.isArray(network)) {
       network.forEach((x, j) => {
-        if (x !== "self" && !isOrigin(x)) {
-          problems.push(`${at}.needs.network[${j}] is not an origin`);
-        } else if (x !== "self" && x.startsWith("http:") && !local) {
-          problems.push(`${at}.needs.network[${j}] must be https`);
+        if (x === "self") return;
+        const u = parse(x);
+        if (!isOrigin(x) || u.protocol !== "https:") {
+          problems.push(`${at}.needs.network[${j}] is not an https origin`);
+        } else if (isLocalHost(u.hostname)) {
+          problems.push(
+            `${at}.needs.network[${j}] is this computer or a local network: say needs.localAI instead`,
+          );
         }
       });
     }
@@ -127,6 +189,7 @@ export function manifestProblems(m, manifestUrl) {
           problems.push(`${at}.goals[${j}].id ${g.id} is listed twice`);
         }
         seen.add(g.id);
+        textProblems(`${at}.goals[${j}].label`, g.label, 200, problems);
       });
     }
   });
@@ -143,9 +206,22 @@ export function messageProblems(msg) {
         problems.push(`goals[${i}].id ${g.id} is listed twice`);
       }
       if (g) seen.add(g.id);
+      if (g)
+        textProblems(`goals[${i}].label`, g.label, LIMITS.goalLabel, problems);
     });
   }
+  if (msg.type === "outcome") {
+    textProblems("evidence", msg.evidence, LIMITS.outcomeEvidence, problems);
+  }
   if (msg.type === "evidence") {
+    textProblems("notes", msg.notes, LIMITS.notes, problems);
+    for (const k of ["commands", "queries"]) {
+      if (Array.isArray(msg[k])) {
+        msg[k].forEach((x, i) =>
+          textProblems(`${k}[${i}]`, x, LIMITS.item, problems),
+        );
+      }
+    }
     let total = typeof msg.notes === "string" ? msg.notes.length : 0;
     for (const k of ["commands", "queries"]) {
       if (Array.isArray(msg[k])) {
