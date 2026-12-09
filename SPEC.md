@@ -102,6 +102,10 @@ Text fields are one line of plain text, with something in them besides spaces. T
 
 A site picks a lab by three values: the **manifest's address**, the lab's **`id`**, and optionally a **`version`**. The site stores those, not the lab's page address, so the publisher can move a lab to a new version without breaking sites that don't pin one.
 
+- **One lab, no `id` needed.** When the manifest lists exactly one lab, a site **may** leave out the `id`, and the host uses that lab.
+- **More than one, the `id` is required.** A host refuses a site that names no `id` for a manifest with more than one lab, or names an `id` the manifest doesn't list. It never guesses.
+- A site **should** store the `id` even for a one-lab manifest, so it keeps working if the publisher adds a lab later.
+
 ### Pinning a version
 
 - With `versions`, a site may pin a version. The host puts the pinned version, URL-encoded, in place of `{version}`, then checks that the result is on the manifest's origin. A pinned version **must** match the `version` pattern; anything else is refused.
@@ -240,3 +244,12 @@ Publishers **should** serve version 1 now. A host **may** stop reading draft 0 o
 - Design and decisions: https://github.com/haxtheweb/issues/issues/3494 and https://github.com/haxtheweb/issues/issues/3496 (lab manifests in `iframe-loader`)
 - Kits and the Open in HAX handoff: https://github.com/haxtheweb/kit-schema
 - Waypoints, where sites go: https://github.com/haxtheweb/waypoint-schema
+
+## Open questions
+
+For https://github.com/haxtheweb/issues/issues/3494, before this spec is final:
+
+1. **HAX consent for the manifest fetch.** #3496 says the fetch respects HAX consent. Which consent is that: an existing HAX setting for contacting other sites, or something new? This spec says only "once HAX's consent allows the page to contact the lab's origin".
+2. **`license.url`.** It is optional here, as in the built `<lab-embed>`. kit-schema's lineage requires it. Should a lab's license require its link too?
+3. **The caps.** At most 100 labs in a manifest, and a 64 KB manifest, are this spec's picks (64 KB is the reference host's cap). Are they right?
+4. **Trust lists for lab origins.** No trust list covers lab origins yet. Should hax.cloud's and organizations' signed trust lists certify lab publishers, the way they certify Waypoints and Kit suppliers?
