@@ -39,6 +39,10 @@ npm install @haxtheweb/lab-schema
 
 The package carries the schemas, the examples, SPEC.md and `scripts/rules.mjs` (`import { manifestProblems } from "@haxtheweb/lab-schema/rules"`). It is versioned with the rest of the HAX ecosystem and published by the ubiquity release (`scripts/ubiquity-push.sh` in [haxtheweb/webcomponents](https://github.com/haxtheweb/webcomponents)). To cut a release of just this package, run `npm run release`.
 
+## Contributing
+
+Issues and pull requests are welcome. The maintainers can add the haxtheweb CLA check (`cla.yml`, as in waypoint-schema) once the repository has its `CLA_ACCESS_TOKEN` secret.
+
 ## Related
 
 - Design and decisions: https://github.com/haxtheweb/issues/issues/3494

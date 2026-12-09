@@ -14,6 +14,16 @@ The words **must**, **must not**, **should** and **may** are used as in RFC 2119
 | **Workbench** | Where a site is built (Make, desktop, HAXiam or any HAXcms). The author picks a lab there, and the host shows learners what the lab needs. |
 | **Manifest**  | The file a lab origin serves to say which labs it has and what each needs.                                                                 |
 
+## Schemas are for publishers and senders
+
+The schemas and [`scripts/rules.mjs`](scripts/rules.mjs) are strict, so a publisher or a sender can check what it publishes or sends. A host reads more leniently, so that version 1 can grow:
+
+- A host **must** ignore manifest and message fields it doesn't know.
+- A host shows a `cost` it doesn't know as not stated.
+- A host drops an `outcome` whose `result` it doesn't know.
+
+**Characters** in this spec are UTF-16 code units, as JavaScript's `String.length` counts them: an emoji outside the Basic Multilingual Plane counts as two. JSON Schema's `maxLength` counts code points, so `scripts/rules.mjs` checks every cap again by length. Text never carries a lone surrogate.
+
 ## Three tiers
 
 | Tier | What the lab provides                        | What the host does                                                             |
@@ -88,15 +98,16 @@ Text fields are one line of plain text, with something in them besides spaces. T
 
 `needs` says what the lab's current `version` reaches beyond its frame:
 
-| Field     | What it says                                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `network` | The origins the lab connects to: `"self"` for its own, and up to 20 entries in all. Each other entry is an origin, with no path. |
-| `localAI` | `true` when the lab may reach an AI app on the learner's computer, such as Ollama.                                               |
-| `camera`  | `true` when the lab wants a camera.                                                                                              |
+| Field     | What it says                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `network` | The internet origins the lab connects to: `"self"` for its own, and up to 20 entries in all. Each other entry is an https origin, with no path. |
+| `localAI` | `true` when the lab may reach an AI app on the learner's computer, such as Ollama.                                                              |
+| `camera`  | `true` when the lab wants a camera. A claim only: version 1 never gives an embedded lab a camera.                                               |
 
 - **`needs` is the lab's own claim.** The host can't check it. A Workbench and a host **must** show it, and say that it is the lab's claim, before anything from the lab loads.
 - A lab **should** keep its own claim, for example with a `Content-Security-Policy` whose `connect-src` matches `network`.
 - A lab that needs more than 20 origins says so in its `description` instead of listing them.
+- **`network` never names this computer or a local network**: no `localhost`, `*.localhost` or `*.local` host, and no loopback, private, link-local or shared address range. Reaching the learner's computer is only `localAI`.
 
 ### Picking a lab
 
@@ -119,7 +130,7 @@ Every message is exactly `{ "protocol": "hax-lab", "version": 1, "type": â€¦, â€
 
 | Type               | From | Carries                                                                                                                       |
 | ------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ready`            | Lab  | Optionally `goals`: up to 50 `{ id, label }`, the goals it can report on.                                                     |
+| `ready`            | Lab  | Optionally `goals`: up to 50 `{ id, label }`, both required, the goals it can report on.                                      |
 | `context`          | Host | Each optional: `theme` (`light` or `dark`), `locale` (a language tag, up to 35 characters) and `learner` (opaque, see below). |
 | `resize`           | Lab  | `height`: how tall it wants its frame, in pixels, 0 to 10,000.                                                                |
 | `outcome`          | Lab  | `goal`, `result` (`met`, `partly` or `not_yet`), and optionally `evidence`: text, up to 1,000 characters.                     |
@@ -127,26 +138,28 @@ Every message is exactly `{ "protocol": "hax-lab", "version": 1, "type": â€¦, â€
 | `evidence`         | Lab  | `request` (the id it answers), and optionally `commands` and `queries` (lists of text) and `notes` (text). Caps are below.    |
 
 - **`learner` is opaque.** It is never a name or email address: letters, digits, `_`, `.`, `:` and `-`, up to 128 characters. A host **should not** send one unless the lab needs to tell learners apart.
-- **An outcome is one record per check,** not a stream. A host **may** record it as one xAPI statement.
+- **An outcome is one record per check,** not a stream. A host shows it, and never counts it.
 - **Evidence** is what the learner did so far: the commands they ran, the searches they made, and any other plain text.
 
 ### Posting and receiving
 
+Each side **must** keep these:
+
 - **Post only to the one known origin.** The host posts to the lab's origin and the lab to the host's, never `"*"`.
 - **Accept only the expected origin and window.** The host accepts a message only when its `origin` is the lab's and its `source` is the lab frame's window. The lab accepts one only when its `origin` is the host's and its `source` is its parent.
 - **The origins are fixed when each side starts.** No message can change them.
-- **Check every message strictly.** A receiver drops a message with an unknown `protocol`, `version` or `type`, or a known field of the wrong type. It ignores fields it doesn't know. Text past a cap is cut, as below.
-- Senders **must not** send fields their type doesn't list.
+- **Check every message strictly.** A receiver drops a message with an unknown `protocol`, `version` or `type`, or a known field of the wrong type. It ignores fields it doesn't know. It strips and cuts text as in [Size caps](#size-caps-and-plain-text).
+- **Send only listed fields.** A sender doesn't send fields its type doesn't list.
 
 ### How the lab learns its host
 
-The host adds `?hax-lab-host=<its origin>` to the lab's address, as a serialized origin (`https://site.example.edu`, no path). The lab:
+The host adds `?hax-lab-host=<its origin>` to the lab's address, as a serialized origin (`https://site.example.edu`, no path). The lab **must**:
 
-- reads it, and refuses it unless it is an https origin, or http on a loopback host;
-- refuses it when `location.ancestorOrigins` exists and its first entry is a different origin;
-- refuses it when the page is not in a frame.
+- read it, and refuse it unless it is an https origin, or http on a loopback host;
+- refuse it when `location.ancestorOrigins` exists and its first entry is a different origin;
+- refuse it when the page is not in a frame.
 
-With no acceptable host, the lab doesn't speak the protocol. It still works on its own.
+With no acceptable host, the lab **must not** speak the protocol. It still works on its own.
 
 ### The handshake
 
@@ -168,16 +181,17 @@ With no acceptable host, the lab doesn't speak the protocol. It still works on i
 
 ### Size caps and plain text
 
-All text is plain text. Before sending, a lab strips, and on receipt a host strips again:
+All text is plain text. Before sending, a sender **must** strip, and on receipt a receiver **must** strip again:
 
 - the C0 control characters except tab and newline (U+0000 to U+0008, U+000B to U+001F), DEL and the C1 controls (U+007F to U+009F);
 - the bidi marks, embeddings, overrides and isolates (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069);
 - the zero-width characters (U+200B to U+200D, U+2060, U+FEFF);
-- the Unicode line and paragraph separators (U+2028, U+2029).
+- the Unicode line and paragraph separators (U+2028, U+2029);
+- any lone surrogate (half of a UTF-16 pair). A sender never sends one; the schemas' rules refuse it.
 
 A carriage return followed by a newline, or alone, becomes a newline. A goal `label` is one line: tabs and newlines become spaces.
 
-| What                  | Cap, in characters                         |
+| What                  | Cap, in characters (UTF-16 code units)     |
 | --------------------- | ------------------------------------------ |
 | One command or query  | 2,000                                      |
 | `commands`, `queries` | 200 entries each; the newest are kept      |
@@ -189,9 +203,9 @@ A carriage return followed by a newline, or alone, becomes a newline. A goal `la
 | `context.locale`      | 35                                         |
 | `resize.height`       | 10,000 pixels                              |
 
-- A sender stays within the caps. The schema rejects a message past any of them, and `messageProblems(message)` in [`scripts/rules.mjs`](scripts/rules.mjs) checks the 60,000 total.
-- A receiver doesn't trust that. It cuts text past a cap: oldest commands and queries first, then any single entry past 2,000. For the total it keeps `notes` first, then the newest commands, then the newest queries. A host **should** say how much was cut, so it can tell the learner.
-- A `ready` with more than 50 goals, or a goal id that breaks the pattern, is dropped. A repeated goal id is ignored after its first use.
+- A sender stays within the caps. The schema rejects a message past any of them, and `messageProblems(message)` in [`scripts/rules.mjs`](scripts/rules.mjs) checks each cap again by UTF-16 length, and the 60,000 total.
+- A receiver **must not** trust that. It **must** cut text past a cap, by UTF-16 length and without splitting a surrogate pair: oldest commands and queries first, then any single entry past 2,000. For the total it keeps `notes` first, then the newest commands, then the newest queries. A host **should** say how much was cut, so it can tell the learner.
+- A receiver **must** drop a `ready` with more than 50 goals, or a goal id that breaks the pattern. A repeated goal id is ignored after its first use.
 - A `resize` past 10,000 is treated as 10,000. A host **may** keep the frame inside its own limits too.
 
 ## Security rules
@@ -204,31 +218,42 @@ A host and a lab **must** keep these:
 - **Labs on one origin trust each other.** They share storage and can speak for each other. A publisher puts labs from different people on different origins.
 - **Host labs on a separate registrable domain from sites** (such as `labs-example.org` for a course on `example.edu`, not `labs.example.edu`). A sibling subdomain is a different origin but the same site: its pages can set cookies for the parent domain, which the course site then receives.
 - **The sandbox.** The lab's frame has `sandbox="allow-scripts allow-same-origin"`, so the lab keeps its own origin, plus only opt-ins the author turned on (`allow-forms`, `allow-popups`, `allow-modals`, `allow-downloads`). Never `allow-popups-to-escape-sandbox` or `allow-top-navigation`.
-- **The `allow` list.** `clipboard-write`, and nothing more except:
-  - the local network permissions (`local-network-access`, and the newer `local-network` and `loopback-network`) only when `needs.localAI` is `true` and the lab speaks the protocol;
-  - `camera` only when `needs.camera` is `true` and the host offers it to the learner. A host that doesn't offers "Open in a new tab" instead.
+- **The `allow` list.** `clipboard-write`, and nothing more except the local network permissions (`local-network-access`, and the newer `local-network` and `loopback-network`):
+  - for a manifest lab, only when its `needs.localAI` is `true`;
+  - for a Tier 0 frame, only when the author turned on local network access for that block. It is off by default.
+
+  Either way the browser still asks the learner.
+
+- **No camera in version 1.** A host never delegates `camera` to a lab. `needs.camera` is shown to the learner as the lab's claim, with "Open in a new tab" for a lab that needs one.
 - **`credentialless`** on the frame when the page is cross-origin isolated. The frame's `referrerpolicy` **should** be `strict-origin-when-cross-origin`.
 - **Lab addresses.** Only https, or http on a loopback host (`localhost`, `127.0.0.1`, `[::1]`) and only when the page itself is on a loopback host, so a published page never reaches into the learner's computer. No `blob:`, `data:`, `javascript:` or `file:` addresses, and no user name or password. A `blob:` address's origin is its creator's, so the scheme is checked, not only the origin.
 - **Never the site's own origin.** A host refuses a lab, a manifest or a Tier 0 address on its own origin. With `allow-same-origin`, a frame on the same origin would be no boundary.
-- **Fetching the manifest.** With `credentials: 'omit'` and `redirect: 'error'`, a time limit (the reference host uses 10 seconds) and a size cap (64 KB; a publisher keeps its manifest under it). A host fetches it only once HAX's consent allows the page to contact the lab's origin, and no earlier than when the block nears view. The fetch tells the lab's publisher that the page was opened, with the page's origin as referrer.
-- **Nothing loads before the learner says so.** The host shows the lab's name, origin and `needs`, and loads the lab on the learner's press. An author **may** turn on starting without asking, which applies only when the lab's `needs` are its own origin alone (no other origins, no `localAI`, no `camera`) and the site uses the current version.
+- **The manifest's address.** A host refuses a manifest address whose path isn't `/.well-known/hax-lab.json`, and applies the lab address rules above to it.
+- **Fetching the manifest.** With `credentials: 'omit'`, `redirect: 'error'` and `referrerPolicy: 'strict-origin-when-cross-origin'`, a time limit (the reference host uses 10 seconds) and a size cap (64 KB; a publisher keeps its manifest under it). A host fetches it only once HAX's consent allows the page to contact the lab's origin, and no earlier than when the block nears view. The fetch tells the lab's publisher that the page was opened, with the page's origin as referrer.
+- **Nothing loads before the learner says so.** The host shows the lab's name, origin and `needs`, and loads the lab on the learner's press. The one exception is **start without asking**, which applies only when all of these hold:
+  - the author turned it on for that block (it is off by default);
+  - the lab is from a manifest, and `needs.network` is present and lists only `"self"` or the lab's own origin;
+  - neither `needs.localAI` nor `needs.camera` is `true`;
+  - the site uses the lab's current version, since `needs` describes only that one.
+- **"Open in a new tab".** Any link a host offers to open the lab uses `target="_blank" rel="noopener noreferrer"`, and follows the same address rules as the frame.
 - **Nothing the lab sends reaches the page as code.** Text only, through the caps above.
 
 ## Tier 0: no manifest
 
-With no manifest, or one that can't be read or used, a host **may** show a plain address. It frames it with the same sandbox and the same address rules, plus a link to open it in a new tab, and says that it can't tell what the lab needs. It never speaks the protocol to it: no `hax-lab-host`, no listener for its messages, no local network permissions.
+With no manifest, or one that can't be read or used, a host **may** show a plain address. It frames it with the same sandbox and the same address rules, plus a link to open it in a new tab, and says that it can't tell what the lab needs. It never speaks the protocol to it: no `hax-lab-host` and no listener for its messages. It gets local network access only when the author turned it on for that block (off by default), and the browser still asks the learner.
 
 ## Versioning
 
-`haxLab` is the manifest's major version, and the protocol's `version` its own. Within version 1, changes only add optional fields, new enum values or new message types. A host ignores manifest fields it doesn't know, and drops message types it doesn't know. A change that would make a valid version 1 manifest or message invalid is a new major version.
+`haxLab` is the manifest's major version, and the protocol's `version` its own. Within version 1, changes only add optional fields, new enum values or new message types. A host ignores fields it doesn't know, and drops message types it doesn't know (see [Schemas are for publishers and senders](#schemas-are-for-publishers-and-senders)). A change that would make a valid version 1 manifest or message invalid is a new major version.
 
 ### Draft 0
 
-Before this spec, labs served a draft manifest with `"haxLab": 0`: one lab, with its fields (`id`, `name`, `version`, `url`, `versions`, `size`, `needs`, `protocol`, `goals` and the rest) at the top level and no `publisher` or `labs`. During the move, a host **may** read a draft 0 manifest as a version 1 manifest with that one lab:
+Before this spec, labs served a draft manifest with `"haxLab": 0`: one lab, with its fields (`id`, `name`, `version`, `url`, `versions`, `size`, `needs`, `protocol`, `goals` and the rest) at the top level and no `publisher` or `labs`. During the move, a host **may** read a draft 0 manifest by wrapping it as one lab:
 
 - the lab is the manifest's top-level fields, without `haxLab`;
-- it matches a site that names its `id`, or names no `id`;
-- the version 1 rules apply to it, including the same-origin rule for `url`, `versions` and `icon` only.
+- the host checks that lab against `#/$defs/lab` in [`schemas/hax-lab.schema.json`](schemas/hax-lab.schema.json), and the wrapped manifest with `manifestProblems`, so the version 1 rules apply, including the same-origin rule for `url`, `versions` and `icon` only;
+- a draft 0 `cost` was free text: one that isn't `free`, `free-with-upgrades` or `paid` is shown as not stated;
+- it matches a site that names its `id`, or names no `id`.
 
 Publishers **should** serve version 1 now. A host **may** stop reading draft 0 once the labs it knows have moved. The protocol was already version 1 in draft 0, and is unchanged.
 
@@ -253,3 +278,5 @@ For https://github.com/haxtheweb/issues/issues/3494, before this spec is final:
 2. **`license.url`.** It is optional here, as in the built `<lab-embed>`. kit-schema's lineage requires it. Should a lab's license require its link too?
 3. **The caps.** At most 100 labs in a manifest, and a 64 KB manifest, are this spec's picks (64 KB is the reference host's cap). Are they right?
 4. **Trust lists for lab origins.** No trust list covers lab origins yet. Should hax.cloud's and organizations' signed trust lists certify lab publishers, the way they certify Waypoints and Kit suppliers?
+5. **xAPI.** Should a host record outcomes as xAPI statements, one per check? Bryan noted that xAPI recording needs deciding first, so version 1 only shows outcomes, and never counts them.
+6. **Camera.** Version 1 never gives an embedded lab a camera. Should a later version let a host delegate `camera` when `needs.camera` is `true` and the learner agrees?
