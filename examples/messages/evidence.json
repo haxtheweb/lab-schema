@@ -1,0 +1,12 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "evidence",
+  "request": "q7Lm2xV9-aB3kR0t",
+  "commands": ["ls -la /srv/share", "find / -perm -o+w -type f 2>/dev/null"],
+  "queries": [
+    "event.code:4688 AND process.name:*.tmp",
+    "host=WS-114 earliest=-24h"
+  ],
+  "notes": "WS-114 ran the dropper first, at 09:12.\nThe share was encrypted from there."
+}

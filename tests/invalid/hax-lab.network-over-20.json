@@ -1,0 +1,64 @@
+{
+  "haxLab": 1,
+  "publisher": {
+    "name": "Example Labs",
+    "url": "https://www.example.org/about/"
+  },
+  "labs": [
+    {
+      "id": "linux-terminal",
+      "name": "Linux terminal",
+      "description": "A small Linux machine that runs in your browser, with nothing to install.",
+      "icon": "https://labs.example.org/terminal/icon.svg",
+      "author": {
+        "name": "Example Labs"
+      },
+      "license": {
+        "id": "GPL-2.0-only",
+        "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+      },
+      "cost": "free",
+      "version": "2.0.1",
+      "url": "https://labs.example.org/terminal/2.0.1/",
+      "versions": "https://labs.example.org/terminal/{version}/",
+      "size": {
+        "minHeight": 400,
+        "aspect": "16:9"
+      },
+      "needs": {
+        "network": [
+          "self",
+          "https://api1.example.com",
+          "https://api2.example.com",
+          "https://api3.example.com",
+          "https://api4.example.com",
+          "https://api5.example.com",
+          "https://api6.example.com",
+          "https://api7.example.com",
+          "https://api8.example.com",
+          "https://api9.example.com",
+          "https://api10.example.com",
+          "https://api11.example.com",
+          "https://api12.example.com",
+          "https://api13.example.com",
+          "https://api14.example.com",
+          "https://api15.example.com",
+          "https://api16.example.com",
+          "https://api17.example.com",
+          "https://api18.example.com",
+          "https://api19.example.com",
+          "https://api20.example.com"
+        ],
+        "localAI": false,
+        "camera": false
+      },
+      "protocol": [1],
+      "goals": [
+        {
+          "id": "find_world_writable",
+          "label": "Find the world-writable file"
+        }
+      ]
+    }
+  ]
+}

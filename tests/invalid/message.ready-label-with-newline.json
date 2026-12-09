@@ -1,0 +1,11 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "ready",
+  "goals": [
+    {
+      "id": "a",
+      "label": "Line one\nline two"
+    }
+  ]
+}

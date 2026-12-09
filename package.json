@@ -1,0 +1,40 @@
+{
+  "name": "@haxtheweb/lab-schema",
+  "version": "26.12.0",
+  "description": "HAX lab spec: the manifest and postMessage protocol for browser labs embedded in HAX sites",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "schemas/",
+    "examples/",
+    "scripts/rules.mjs",
+    "SPEC.md"
+  ],
+  "exports": {
+    "./rules": "./scripts/rules.mjs",
+    "./schemas/*": "./schemas/*",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haxtheweb/lab-schema.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "lint": "prettier --check .",
+    "format": "prettier --write .",
+    "release": "npm test && commit-and-tag-version && git push --follow-tags origin main && npm publish"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "commit-and-tag-version": "12.7.3",
+    "prettier": "^3.6.2"
+  }
+}
