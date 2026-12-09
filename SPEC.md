@@ -219,7 +219,7 @@ A host and a lab **must** keep these:
 - **Host labs on a separate registrable domain from sites** (such as `labs-example.org` for a course on `example.edu`, not `labs.example.edu`). A sibling subdomain is a different origin but the same site: its pages can set cookies for the parent domain, which the course site then receives.
 - **The sandbox.** The lab's frame has `sandbox="allow-scripts allow-same-origin"`, so the lab keeps its own origin, plus only opt-ins the author turned on (`allow-forms`, `allow-popups`, `allow-modals`, `allow-downloads`). Never `allow-popups-to-escape-sandbox` or `allow-top-navigation`.
 - **The `allow` list.** `clipboard-write`, and nothing more except the local network permissions (`local-network-access`, and the newer `local-network` and `loopback-network`):
-  - for a manifest lab, only when its `needs.localAI` is `true`;
+  - for a manifest lab, only when its `needs.localAI` is `true` and it speaks the protocol (`protocol` includes 1);
   - for a Tier 0 frame, only when the author turned on local network access for that block. It is off by default.
 
   Either way the browser still asks the learner.
@@ -278,5 +278,5 @@ For https://github.com/haxtheweb/issues/issues/3494, before this spec is final:
 2. **`license.url`.** It is optional here, as in the built `<lab-embed>`. kit-schema's lineage requires it. Should a lab's license require its link too?
 3. **The caps.** At most 100 labs in a manifest, and a 64 KB manifest, are this spec's picks (64 KB is the reference host's cap). Are they right?
 4. **Trust lists for lab origins.** No trust list covers lab origins yet. Should hax.cloud's and organizations' signed trust lists certify lab publishers, the way they certify Waypoints and Kit suppliers?
-5. **xAPI.** Should a host record outcomes as xAPI statements, one per check? Bryan noted that xAPI recording needs deciding first, so version 1 only shows outcomes, and never counts them.
+5. **xAPI.** Should a host record outcomes as xAPI statements, one per check? The HAX lead noted that xAPI recording needs deciding first, so version 1 only shows outcomes, and never counts them.
 6. **Camera.** Version 1 never gives an embedded lab a camera. Should a later version let a host delegate `camera` when `needs.camera` is `true` and the learner agrees?
