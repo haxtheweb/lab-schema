@@ -171,7 +171,7 @@ A Workbench shows labs grouped by supplier, under the supplier's `name` and `ico
 
 Lab suppliers are trusted the way Waypoint suppliers are (https://github.com/haxtheweb/waypoint-schema, Trust). The receiver always decides: nothing is trusted because the supplier says so.
 
-- **Trust lists.** hax.cloud's and organizations' signed trust lists, in the shared trust list format, certify lab suppliers. A lab supplier is one more entry type in that format; this spec doesn't define the list. An entry names the supplier's `machineName` and the address of its supplier file. Certification covers that origin and every lab its file lists. An optional `sha256` pins one exact version of the file: SHA-256, in hex, of its RFC 8785 canonical JSON with any top-level `$schema` member left out, as for Waypoint suppliers.
+- **Trust lists.** hax.cloud's and organizations' signed trust lists, in the shared trust list format, certify lab suppliers. A lab supplier is one more entry type in that format, `lab-supplier` (trust list version 2, in kit-schema and waypoint-schema); this spec doesn't define the list. An entry names the supplier's `machineName` and the address of its supplier file. Certification covers that origin and every lab its file lists. An optional `sha256` pins one exact version of the file: SHA-256, in hex, of its RFC 8785 canonical JSON with any top-level `$schema` member left out, as for Waypoint suppliers.
 - Each install chooses which lists it trusts, verifies a list's signature with the key it was configured with for that list, and treats a list past its `expires` time as untrusted.
 
 | Where the supplier is listed  | Shown as                                 |
@@ -357,4 +357,3 @@ For https://github.com/haxtheweb/issues/issues/3494, before this spec is final:
 4. **xAPI.** Should a lab block record outcomes as xAPI statements, one per check? The HAX lead noted that xAPI recording needs deciding first, so version 1 only shows outcomes, and never counts them.
 5. **Camera.** Version 1 never gives an embedded lab a camera. Should a later version let a lab block delegate `camera` when `needs.camera` is `true` and the learner agrees?
 6. **`machineName` as a rule.** Kit and Waypoint suppliers say `machineName` is "usually the domain". This spec requires it to be the host name the file is served from, so a lab reference always leads back to one origin and a supplier can't take another's name. Should Kit and Waypoint suppliers say the same?
-7. **The `hax-lab-host` parameter.** The block in the page is now the lab block, but the query parameter keeps its draft 0 name so the protocol doesn't change. Keep it?
