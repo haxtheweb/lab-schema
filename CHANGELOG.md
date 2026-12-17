@@ -4,4 +4,6 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## 26.12.0 (unreleased)
 
-- The lab spec, version 1: one manifest per origin listing its labs (`haxLab: 1`), the hax-lab protocol version 1, the security rules and Tier 0. Replaces draft 0, a single-lab manifest with `haxLab: 0`.
+- The lab spec, version 1: one lab supplier file per origin, at `/.well-known/lab-supplier.json` (`labSupplier: 1`), with the same `identity` block as Kit and Waypoint suppliers, listing its labs; the hax-lab protocol version 1, the security rules and Tier 0. Replaces draft 0, a single-lab file at `/.well-known/hax-lab.json` with `haxLab: 0`.
+- A lab is referred to as `<supplier machineName>#<id>`. `identity.machineName` must be the host the file is served from. An optional `default` names the lab for pages saved without an `id`.
+- The block in the page is the lab block (a host, in waypoint-schema, is a server). `scripts/rules.mjs` exports `supplierProblems` and `SUPPLIER_PATH` in place of `manifestProblems` and `MANIFEST_PATH`.

@@ -45,7 +45,7 @@
       }
     },
     {
-      "description": "context, from the host. The page's theme and locale, and an opaque learner id. Nothing else: no AI settings, keys or progress.",
+      "description": "context, from the lab block. The page's theme and locale, and an opaque learner id. Nothing else: no AI settings, keys or progress.",
       "type": "object",
       "required": ["protocol", "version", "type"],
       "additionalProperties": false,
@@ -120,7 +120,7 @@
       }
     },
     {
-      "description": "request-evidence, from the host. Asks what the learner did so far.",
+      "description": "request-evidence, from the lab block. Asks what the learner did so far.",
       "type": "object",
       "required": ["protocol", "version", "type", "request"],
       "additionalProperties": false,
@@ -191,7 +191,7 @@
           "maxLength": 200,
           "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff][^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff]*$",
           "minLength": 1,
-          "description": "One line of plain text with something in it, the same as a manifest goal label."
+          "description": "One line of plain text with something in it, the same as a goal label in a supplier file."
         }
       }
     },

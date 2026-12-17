@@ -1,10 +1,11 @@
 # Rules for working in lab-schema
 
 - **The schemas are the contract.** Any change to a schema or to `scripts/rules.mjs` comes with matching changes to SPEC.md, the examples and, where it adds a rule, a fixture in `tests/invalid/` that the rule rejects.
-- **Version 1 only grows.** Within `haxLab: 1` and protocol version 1, add optional fields, enum values or message types only. Anything that would make an existing valid manifest or message invalid is a new major version and needs sign-off on https://github.com/haxtheweb/issues/issues/3494.
+- **Version 1 only grows.** Within `labSupplier: 1` and protocol version 1, add optional fields, enum values or message types only. Anything that would make an existing valid supplier file or message invalid is a new major version and needs sign-off on https://github.com/haxtheweb/issues/issues/3494.
 - **No message carries AI settings, keys or progress.** Don't add one.
 - **Outcomes and evidence are claims.** Never describe them as proof or as grades.
-- **What gets loaded stays on the manifest's origin** (`url`, `versions`, `icon`). Reference links (`publisher.url`, `author.url`, `license.url`) may point anywhere.
+- **What gets loaded stays on the supplier's origin** (each lab's `url`, `versions`, `icon`, and `identity.icon`). Reference links (`identity.url`, `source`, `terms`, `privacy`, `plans`, `author.url`, `license.url`) may point anywhere.
+- **Use HAX's words.** A lab supplier (not publisher) serves a supplier file; the block in the page is the lab block (a host, in waypoint-schema, is a server). The `identity` block matches kit-schema and waypoint-schema; change it there first.
 - **No prices, ever.** Cost is a level (`free`, `free-with-upgrades`, `paid`).
 - **Examples are generic.** Use `example.org`, `example.com` and `example.edu`, not a real lab host.
 - **Security text states invariants,** the rules hosts and labs keep, not a history of findings.

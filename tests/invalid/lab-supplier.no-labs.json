@@ -1,0 +1,10 @@
+{
+  "labSupplier": 1,
+  "identity": {
+    "name": "Example Labs",
+    "machineName": "labs.example.org",
+    "owner": "Example Labs",
+    "url": "https://www.example.org/about/"
+  },
+  "labs": []
+}

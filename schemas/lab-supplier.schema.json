@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/lab-schema/main/schemas/lab-supplier.schema.json",
+  "title": "Lab supplier file",
+  "description": "Who supplies labs and the labs it supplies. Served at /.well-known/lab-supplier.json on the supplier's own origin. Rules JSON Schema can't express (the same-origin rule, machineName, unique ids, default, loopback addresses) are in scripts/rules.mjs. See SPEC.md, Tier 1.",
+  "type": "object",
+  "required": ["labSupplier", "identity", "labs"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "labSupplier": {
+      "description": "Major version of the lab spec this file follows.",
+      "const": 1
+    },
+    "identity": {
+      "description": "The supplier, shown as the heading its labs are grouped under. The same block as Kit and Waypoint suppliers.",
+      "type": "object",
+      "required": ["name", "machineName", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name people see.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 60
+            }
+          ]
+        },
+        "machineName": {
+          "description": "Stable identifier: the host name of the origin this file is served from (scripts/rules.mjs). A site refers to a lab as <machineName>#<id>.",
+          "$ref": "#/$defs/machineName"
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 280
+            }
+          ]
+        },
+        "icon": {
+          "description": "Square logo, on the supplier's own origin.",
+          "$ref": "#/$defs/ownAddressOrNull"
+        },
+        "owner": {
+          "description": "The company, institution or person running the supplier.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 200
+            }
+          ]
+        },
+        "author": {
+          "description": "Who wrote this file, when it isn't the owner.",
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "maxLength": 200
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/linkOrNull"
+        },
+        "source": {
+          "description": "Where the supplier's code is published, when it is open.",
+          "$ref": "#/$defs/linkOrNull"
+        },
+        "terms": {
+          "$ref": "#/$defs/linkOrNull"
+        },
+        "privacy": {
+          "$ref": "#/$defs/linkOrNull"
+        },
+        "plans": {
+          "description": "Where its cost levels are explained. Never a price in this file.",
+          "$ref": "#/$defs/linkOrNull"
+        }
+      }
+    },
+    "default": {
+      "description": "The lab a page saved without a lab id gets. It must be one of labs (scripts/rules.mjs).",
+      "$ref": "#/$defs/id"
+    },
+    "labs": {
+      "description": "The labs this supplier offers. Each id is unique.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/lab"
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "description": "One line of plain text with something in it: no control, bidi or zero-width characters.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff][^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060\\u2066-\\u2069\\ufeff]*$"
+    },
+    "address": {
+      "description": "An https address, or http on this computer (localhost, 127.0.0.1, [::1]) for local work. No user name or password. scripts/rules.mjs allows the http form only in a supplier file that is itself on this computer.",
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^(https://[^/?#@\\s\\\\]+|http://(localhost|127\\.0\\.0\\.1|\\[::1\\])(:[0-9]{1,5})?)([/?#][^\\s]*)?$"
+    },
+    "link": {
+      "description": "A reference link, such as the supplier's terms, an author's page or a license. It may point anywhere, because nothing is loaded from it.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "format": "uri"
+        }
+      ]
+    },
+    "linkOrNull": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/link"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ownAddress": {
+      "description": "An address the lab block loads. It must be on the supplier's own origin (scripts/rules.mjs).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "format": "uri"
+        }
+      ]
+    },
+    "ownAddressOrNull": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ownAddress"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "origin": {
+      "description": "An internet origin: https, host and optional port, lower case, no path. Never this computer or a local network: reaching those is only needs.localAI (scripts/rules.mjs refuses loopback and private-range hosts).",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^https://(([a-z0-9-]+\\.)*[a-z0-9-]+|\\[[0-9a-f:.]+\\])(:[0-9]{1,5})?$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "machineName": {
+      "description": "Lower case host name, as Kit and Waypoint suppliers use.",
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$"
+    },
+    "version": {
+      "description": "A version, such as 1.2.0 or 2.0.0-beta.1. At most 40 characters, so a site can pin it.",
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "goal": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "label": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 200
+            }
+          ]
+        }
+      }
+    },
+    "lab": {
+      "type": "object",
+      "required": ["id", "name", "version", "url", "protocol"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable id, unique within this supplier. A site refers to the lab as <supplier machineName>#<id>.",
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "description": "Shown to people.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 120
+            }
+          ]
+        },
+        "description": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 500
+            }
+          ]
+        },
+        "icon": {
+          "description": "A square image, on the supplier's own origin.",
+          "$ref": "#/$defs/ownAddress"
+        },
+        "author": {
+          "description": "Who made the lab, the kit-schema lineage shape.",
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/line"
+                },
+                {
+                  "maxLength": 200
+                }
+              ]
+            },
+            "url": {
+              "$ref": "#/$defs/link"
+            }
+          }
+        },
+        "license": {
+          "description": "The lab's license. id is an SPDX identifier such as Apache-2.0; url is the license itself, and may be anywhere.",
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$"
+            },
+            "url": {
+              "$ref": "#/$defs/link"
+            }
+          }
+        },
+        "cost": {
+          "description": "A cost level, never a price.",
+          "enum": ["free", "free-with-upgrades", "paid"]
+        },
+        "version": {
+          "description": "The current version. needs describes this version.",
+          "$ref": "#/$defs/version"
+        },
+        "url": {
+          "description": "The current version's page, on the supplier's own origin.",
+          "$ref": "#/$defs/ownAddress"
+        },
+        "versions": {
+          "description": "Where each version lives, with {version} in place of the version. After the version goes in, it must be on the supplier's own origin.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/address"
+            },
+            {
+              "pattern": "\\{version\\}"
+            }
+          ]
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minHeight": {
+              "description": "The least height the lab works at, in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "aspect": {
+              "description": "Width to height, such as 16:9.",
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$"
+            }
+          }
+        },
+        "needs": {
+          "description": "What the current version says it needs, shown to people before it loads. The lab's own claim.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "network": {
+              "description": "The internet origins the lab connects to: \"self\" (its own origin) or other https origins. Never this computer or a local network.",
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "self"
+                  },
+                  {
+                    "$ref": "#/$defs/origin"
+                  }
+                ]
+              }
+            },
+            "localAI": {
+              "description": "The lab may reach an AI app on the learner's computer, such as Ollama.",
+              "type": "boolean"
+            },
+            "camera": {
+              "type": "boolean"
+            }
+          }
+        },
+        "protocol": {
+          "description": "The hax-lab protocol versions the lab speaks, such as [1].",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "goals": {
+          "description": "The goals the lab can report outcomes for. Each id is unique.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/goal"
+          }
+        }
+      }
+    }
+  }
+}

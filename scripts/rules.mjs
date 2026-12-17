@@ -3,12 +3,16 @@
 // these: each returns a list of problems, as plain strings, and an empty
 // list means the value keeps every rule here.
 //
-//   manifestProblems(manifest, manifestUrl)  a manifest, given where it was fetched
-//   messageProblems(message)                 one protocol message
+//   supplierProblems(file, fileUrl)  a lab supplier file, given where it was fetched
+//   messageProblems(message)         one protocol message
 //
 // See SPEC.md.
 
-export const MANIFEST_PATH = "/.well-known/hax-lab.json";
+/** Where a lab supplier serves its file. */
+export const SUPPLIER_PATH = "/.well-known/lab-supplier.json";
+
+/** Where draft 0 served its single-lab file, read only during the move. */
+export const DRAFT_0_PATH = "/.well-known/hax-lab.json";
 
 /**
  * The protocol's caps. A character is a UTF-16 code unit, as JavaScript's
@@ -143,22 +147,22 @@ function textProblems(at, v, max, problems) {
   }
 }
 
-export function manifestProblems(m, manifestUrl) {
+export function supplierProblems(m, fileUrl) {
   const problems = [];
-  const where = parse(manifestUrl);
+  const where = parse(fileUrl);
   if (!where || !isOrigin(where.origin) || where.username || where.password) {
     return [
-      "the manifest's own address must be https (or http on this computer)",
+      "the supplier file's own address must be https (or http on this computer)",
     ];
   }
   const origin = where.origin;
   const local = isLoopback(where);
-  if (where.pathname !== MANIFEST_PATH) {
-    problems.push(`the manifest must be served at ${MANIFEST_PATH}`);
+  if (where.pathname !== SUPPLIER_PATH) {
+    problems.push(`the supplier file must be served at ${SUPPLIER_PATH}`);
   }
   if (!m || typeof m !== "object" || !Array.isArray(m.labs)) return problems;
 
-  // Every address: https, or http on this computer only in a manifest that is too.
+  // Every address: https, or http on this computer only in a file that is too.
   const address = (at, value, own) => {
     const u = parse(value);
     if (!u) return problems.push(`${at} is not an address`);
@@ -172,16 +176,38 @@ export function manifestProblems(m, manifestUrl) {
     }
     if (own && u.origin !== origin) {
       problems.push(
-        `${at} must be on the manifest's own origin (${origin}), not ${u.origin}`,
+        `${at} must be on the supplier's own origin (${origin}), not ${u.origin}`,
       );
     }
   };
 
-  if (m.publisher && typeof m.publisher.url === "string") {
-    address("publisher.url", m.publisher.url, false);
+  const identity = m.identity;
+  if (identity && typeof identity === "object") {
+    // machineName is the host the file is served from, so a supplier can't
+    // take another's name, and <machineName>#<id> always leads back here
+    if (
+      typeof identity.machineName === "string" &&
+      identity.machineName !== where.hostname
+    ) {
+      problems.push(
+        `identity.machineName must be ${where.hostname}, the host this file is served from`,
+      );
+    }
+    textProblems("identity.name", identity.name, 60, problems);
+    textProblems("identity.description", identity.description, 280, problems);
+    textProblems("identity.owner", identity.owner, 200, problems);
+    textProblems("identity.author", identity.author, 200, problems);
+    // the logo is loaded, so it stays on this origin
+    if (typeof identity.icon === "string") {
+      address("identity.icon", identity.icon, true);
+    }
+    // reference links may point anywhere
+    for (const k of ["url", "source", "terms", "privacy", "plans"]) {
+      if (typeof identity[k] === "string") {
+        address(`identity.${k}`, identity[k], false);
+      }
+    }
   }
-  if (m.publisher)
-    textProblems("publisher.name", m.publisher.name, 200, problems);
   const ids = new Set();
   m.labs.forEach((lab, i) => {
     if (!lab || typeof lab !== "object") return;
@@ -236,6 +262,9 @@ export function manifestProblems(m, manifestUrl) {
       });
     }
   });
+  if (m.default !== undefined && !ids.has(m.default)) {
+    problems.push(`default ${m.default} is not one of labs`);
+  }
   return problems;
 }
 

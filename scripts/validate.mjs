@@ -1,12 +1,12 @@
 // Checks everything in this repository against the lab spec:
 //
-// - every example under examples/ must be valid: examples/manifests/ against
-//   the manifest schema, examples/messages/ against the message schema;
+// - every example under examples/ must be valid: examples/suppliers/ against
+//   the lab supplier schema, examples/messages/ against the message schema;
 // - every file under tests/invalid/ must be rejected (a file's name before
-//   the first dot picks its schema: hax-lab or message);
+//   the first dot picks its schema: lab-supplier or message);
 // - after the schema, each file is checked with scripts/rules.mjs, for the
-//   rules JSON Schema can't express. Manifests are checked as if served at
-//   MANIFEST_URL below.
+//   rules JSON Schema can't express. Supplier files are checked as if served
+//   at SUPPLIER_URL below.
 //
 // Exits non-zero on any problem. `npm test` runs this.
 import fs from "node:fs";
@@ -14,10 +14,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { manifestProblems, messageProblems } from "./rules.mjs";
+import { supplierProblems, messageProblems } from "./rules.mjs";
 
-/** Where the example and test manifests are taken to be served. */
-export const MANIFEST_URL = "https://labs.example.org/.well-known/hax-lab.json";
+/** Where the example and test supplier files are taken to be served. */
+export const SUPPLIER_URL =
+  "https://labs.example.org/.well-known/lab-supplier.json";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -65,15 +66,15 @@ function check(value, schemaName) {
       (error) => `${error.instancePath || "/"} ${error.message}`,
     );
   }
-  return schemaName === "hax-lab"
-    ? manifestProblems(value, MANIFEST_URL)
+  return schemaName === "lab-supplier"
+    ? supplierProblems(value, SUPPLIER_URL)
     : messageProblems(value);
 }
 
 let failed = 0;
 let passed = 0;
 for (const [dir, schemaName] of [
-  ["examples/manifests", "hax-lab"],
+  ["examples/suppliers", "lab-supplier"],
   ["examples/messages", "message"],
 ]) {
   for (const { name, file } of list(dir)) {
