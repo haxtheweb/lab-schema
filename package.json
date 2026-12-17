@@ -26,7 +26,8 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs && node --test \"tests/**/*.test.js\"",
+    "test:fuzz": "HAX_FUZZ_SEED=random HAX_FUZZ_RUNS=5000 node --test \"tests/**/*-fuzz.test.js\"",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "release": "npm test && commit-and-tag-version && git push --follow-tags origin main && npm publish"
@@ -35,6 +36,7 @@
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "commit-and-tag-version": "12.7.3",
+    "fast-check": "4.11.0",
     "prettier": "^3.6.2"
   }
 }

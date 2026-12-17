@@ -11,3 +11,4 @@ All notable changes to this project will be documented in this file. See [commit
 - Approving a lab: the Workbench records the supplier file's hash and each lab's `needs`, and asks again when they grow. A published page doesn't load a lab that now needs more than its author approved.
 - Tags come from declared fields only: Reports progress, Reaches your computer, Asks for a camera, Own origin only, Cost.
 - `learner` is sent only where the Waypoint signs visitors in, and should differ for each lab supplier. The README names where labs live at Penn State.
+- Property tests for `scripts/rules.mjs` (fast-check, fixed seeds; `npm run test:fuzz` hunts). They found that a problem naming a value with no prototype threw; it no longer does.

@@ -138,6 +138,9 @@ export function isLocalHost(hostname) {
   return false;
 }
 
+/** A value from the file, safe to put in a problem: any non-string, even one with no prototype, is named by its type. */
+const show = (v) => (typeof v === "string" ? JSON.stringify(v) : typeof v);
+
 /** Problems with one text value: a lone surrogate, or more than max UTF-16 code units. */
 function textProblems(at, v, max, problems) {
   if (typeof v !== "string") return;
@@ -212,7 +215,8 @@ export function supplierProblems(m, fileUrl) {
   m.labs.forEach((lab, i) => {
     if (!lab || typeof lab !== "object") return;
     const at = `labs[${i}]`;
-    if (ids.has(lab.id)) problems.push(`${at}.id ${lab.id} is listed twice`);
+    if (ids.has(lab.id))
+      problems.push(`${at}.id ${show(lab.id)} is listed twice`);
     ids.add(lab.id);
     textProblems(`${at}.name`, lab.name, 120, problems);
     textProblems(`${at}.description`, lab.description, 500, problems);
@@ -225,7 +229,9 @@ export function supplierProblems(m, fileUrl) {
       // checked with a version in place, the way a host builds it
       const built = lab.versions.replaceAll(
         "{version}",
-        encodeURIComponent(lab.version || "0.0.0"),
+        encodeURIComponent(
+          typeof lab.version === "string" ? lab.version : "0.0.0",
+        ),
       );
       address(`${at}.versions`, built, true);
     }
@@ -255,7 +261,7 @@ export function supplierProblems(m, fileUrl) {
       lab.goals.forEach((g, j) => {
         if (!g || typeof g !== "object") return;
         if (seen.has(g.id)) {
-          problems.push(`${at}.goals[${j}].id ${g.id} is listed twice`);
+          problems.push(`${at}.goals[${j}].id ${show(g.id)} is listed twice`);
         }
         seen.add(g.id);
         textProblems(`${at}.goals[${j}].label`, g.label, 200, problems);
@@ -263,7 +269,7 @@ export function supplierProblems(m, fileUrl) {
     }
   });
   if (m.default !== undefined && !ids.has(m.default)) {
-    problems.push(`default ${m.default} is not one of labs`);
+    problems.push(`default ${show(m.default)} is not one of labs`);
   }
   return problems;
 }
@@ -275,7 +281,7 @@ export function messageProblems(msg) {
     const seen = new Set();
     msg.goals.forEach((g, i) => {
       if (g && seen.has(g.id)) {
-        problems.push(`goals[${i}].id ${g.id} is listed twice`);
+        problems.push(`goals[${i}].id ${show(g.id)} is listed twice`);
       }
       if (g) seen.add(g.id);
       if (g)

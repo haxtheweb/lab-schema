@@ -1,6 +1,8 @@
 # Rules for working in lab-schema
 
 - **The schemas are the contract.** Any change to a schema or to `scripts/rules.mjs` comes with matching changes to SPEC.md, the examples and, where it adds a rule, a fixture in `tests/invalid/` that the rule rejects.
+- **Rules get property tests.** A rule added to `scripts/rules.mjs` gets a fast-check property in `tests/rules-fuzz.test.js`, with a fixed `defaultSeed` through `scripts/test-setup/fuzz-config.mjs` (PRAW 4e5b2533). Pin any counterexample a hunt finds.
+- **Documentation only.** This repo is a contract. Keep runtime code out beyond the reference checks in `scripts/` (PRAW 9f3c2a7e).
 - **Version 1 only grows.** Within `labSupplier: 1` and protocol version 1, add optional fields, enum values or message types only. Anything that would make an existing valid supplier file or message invalid is a new major version and needs sign-off on https://github.com/haxtheweb/issues/issues/3494.
 - **No message carries AI settings, keys or progress.** Don't add one.
 - **Outcomes and evidence are claims.** Never describe them as proof or as grades.

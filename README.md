@@ -35,7 +35,7 @@ npm install
 npm test
 ```
 
-`npm test` validates every example and makes sure everything in `tests/invalid/` is rejected. To check your own supplier file, add it to `examples/suppliers/` in a branch (the tests take it to be served at `https://labs.example.org/.well-known/lab-supplier.json`, so its `identity.machineName` is `labs.example.org`), or compile `schemas/lab-supplier.schema.json` with any JSON Schema 2020-12 validator and run `supplierProblems(file, fileUrl)` from `scripts/rules.mjs`.
+`npm test` validates every example, makes sure everything in `tests/invalid/` is rejected, and runs the property tests for `scripts/rules.mjs` with fixed seeds. `npm run test:fuzz` runs them with random seeds and many more runs, to hunt for new failures (the HAX fuzz convention, https://github.com/haxtheweb/issues/issues/3272). To check your own supplier file, add it to `examples/suppliers/` in a branch (the tests take it to be served at `https://labs.example.org/.well-known/lab-supplier.json`, so its `identity.machineName` is `labs.example.org`), or compile `schemas/lab-supplier.schema.json` with any JSON Schema 2020-12 validator and run `supplierProblems(file, fileUrl)` from `scripts/rules.mjs`.
 
 ## Install and releases
 
