@@ -212,6 +212,7 @@ Every message is exactly `{ "protocol": "hax-lab", "version": 1, "type": â€¦, â€
 | `evidence`         | Lab       | `request` (the id it answers), and optionally `commands` and `queries` (lists of text) and `notes` (text). Caps are below.    |
 
 - **`learner` is opaque.** It is never a name or email address: letters, digits, `_`, `.`, `:` and `-`, up to 128 characters. A lab block **should not** send one unless the lab needs to tell learners apart.
+- **`learner` exists only where the Waypoint signs visitors in.** A lab block sends it only on a site launched to a Waypoint that signs visitors in (`visitorSignIn` or `privateBroadcast` in waypoint-schema, such as a campus's open course material and course Waypoints), and only for a visitor who is signed in. It is an opaque id from that sign-in, never the account's own id, and **should** be different for each lab supplier, so two suppliers can't match up one learner. On a public static site there is no sign-in, and none is sent.
 - **An outcome is one record per check,** not a stream. A lab block shows it, and never counts it.
 - **Evidence** is what the learner did so far: the commands they ran, the searches they made, and any other plain text.
 

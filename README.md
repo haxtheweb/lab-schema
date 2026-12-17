@@ -22,6 +22,12 @@ The HAX lab spec, its JSON schemas and examples. A lab is a tool that runs in th
 
 What a lab reports is a claim, for practice and feedback, never for grades. AI settings and keys never go to the lab.
 
+## Where labs live
+
+Serve labs on their own registrable domain, never on a subdomain of the sites that embed them. A sibling subdomain is a different origin but the same site, so its pages can set cookies the sites then receive (SPEC.md, Security rules).
+
+For example, at Penn State published HAX sites will be on `*.hax.psu.edu`, behind Polaris, Penn State's Waypoint supplier (https://github.com/haxtheweb/issues/issues/3422). Labs must not go there, and not anywhere else under `psu.edu` either, since `psu.edu` is the registrable domain of every `*.hax.psu.edu` site. They go on a domain of their own.
+
 ## Check a supplier file
 
 ```bash
