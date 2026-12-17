@@ -152,6 +152,52 @@ A lab is referred to as **`<supplier machineName>#<id>`**, the way Waypoints are
 - With no `versions`, a pinned version that isn't the current one can't be loaded: the lab block loads the current version and tells the learner.
 - `needs` describes the current version only. For any other pinned version, the lab block says so when it shows `needs`.
 
+### Showing labs
+
+A Workbench shows labs grouped by supplier, under the supplier's `name` and `icon`, the way it shows Kits and Waypoints. Its tags for filtering and search come from what the supplier file declares, never from text the supplier writes, so a tag can't claim more than the file does:
+
+| Tag                   | Shown when                                                                      |
+| --------------------- | ------------------------------------------------------------------------------- |
+| Reports progress      | `protocol` includes 1, so the lab can send outcomes (claims, never grades)      |
+| Reaches your computer | `needs.localAI` is `true`                                                       |
+| Asks for a camera     | `needs.camera` is `true`                                                        |
+| Own origin only       | `needs.network` is present and lists only `"self"` or the lab's own origin      |
+| Cost                  | `cost` is a level this spec lists, shown as a badge linking to `identity.plans` |
+
+- A field that is left out gives no tag. A lab with no `needs.network` is "not stated", never "Own origin only".
+- A supplier can't mark itself or a lab preferred, official or recommended. A Workbench marks preferred suppliers and labs from its own install settings, for example an institution's HAXiam admin choosing its own supplier, or from the trust lists it trusts. Labs the install turned off aren't shown at all.
+
+### Trust and install control
+
+Lab suppliers are trusted the way Waypoint suppliers are (https://github.com/haxtheweb/waypoint-schema, Trust). The receiver always decides: nothing is trusted because the supplier says so.
+
+- **Trust lists.** hax.cloud's and organizations' signed trust lists, in the shared trust list format, certify lab suppliers. A lab supplier is one more entry type in that format; this spec doesn't define the list. An entry names the supplier's `machineName` and the address of its supplier file. Certification covers that origin and every lab its file lists. An optional `sha256` pins one exact version of the file: SHA-256, in hex, of its RFC 8785 canonical JSON with any top-level `$schema` member left out, as for Waypoint suppliers.
+- Each install chooses which lists it trusts, verifies a list's signature with the key it was configured with for that list, and treats a list past its `expires` time as untrusted.
+
+| Where the supplier is listed  | Shown as                                 |
+| ----------------------------- | ---------------------------------------- |
+| On the hax.cloud list         | Certified by hax.cloud                   |
+| On an organization's list     | Certified for that organization's people |
+| On no list the install trusts | Not certified: shown with its origin     |
+
+- **Certification never loosens a security rule.** A certified lab gets the same sandbox, `allow` list, address rules and learner prompt as any other.
+- **Install control.** An install **may** turn off any lab supplier, and any single lab within one. A multi-tenant install such as HAXiam (https://github.com/haxtheweb/issues/issues/3512) lets its admin decide which suppliers and labs its people see. A person can't turn back on what their install turned off.
+- A Workbench doesn't offer a turned-off lab, and doesn't load it in its editor or previews. A page that already uses one shows that the install turned it off.
+- **Preferred comes from the install,** or from the trust lists it trusts. Never from the supplier.
+
+### Approving a lab
+
+The learner prompt covers learners. This covers the people who chose the lab.
+
+- **At pick time** the Workbench records what the author, or their install's admin, approved: the supplier file's SHA-256 (as for trust lists) and each lab's `needs`. The site stores the chosen lab's approved `needs` with its reference.
+- **Approve again when needs grow.** When the file's hash changes, the Workbench compares it with what was approved. Anything that adds waits until the author or admin approves again, and the lab doesn't load until then:
+  - a lab adds a `network` origin, or leaves out a `needs` or `needs.network` it stated before (not stated is more than any list);
+  - `localAI` or `camera` turns `true`;
+  - `protocol` comes to include 1;
+  - a new lab appears (it isn't offered until approved), or `default` moves to another lab.
+- The Workbench shows what changed. Labs that didn't change keep working meanwhile. Removals and narrowing apply without asking.
+- **On a published page** the lab block compares the lab's current `needs` with the approved `needs` the site stored. When the lab now needs more, the lab block doesn't load it, and says the lab changed since the author chose it. A page with no approved `needs` stored never starts without asking.
+
 ## Tier 2: the hax-lab protocol
 
 Every message is exactly `{ "protocol": "hax-lab", "version": 1, "type": …, … }`, with only the fields its type lists. Each message is validated by [`schemas/message.schema.json`](schemas/message.schema.json); an example of each is in [`examples/messages/`](examples/messages/).
@@ -263,6 +309,7 @@ A lab block and a lab **must** keep these:
   - the lab is from a supplier file, and `needs.network` is present and lists only `"self"` or the lab's own origin;
   - neither `needs.localAI` nor `needs.camera` is `true`;
   - the site uses the lab's current version, since `needs` describes only that one.
+  - the site stored the lab's approved `needs`, and the current `needs` ask for no more (see [Approving a lab](#approving-a-lab)).
 - **"Open in a new tab".** Any link a lab block offers to open the lab uses `target="_blank" rel="noopener noreferrer"`, and follows the same address rules as the frame.
 - **Nothing the lab sends reaches the page as code.** Text only, through the caps above.
 
