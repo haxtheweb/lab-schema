@@ -1,0 +1,9 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "ready",
+  "goals": [
+    { "id": "find-patient-zero", "label": "Find patient zero" },
+    { "id": "name-the-technique", "label": "Name the attack technique" }
+  ]
+}

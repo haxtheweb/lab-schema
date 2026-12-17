@@ -1,0 +1,6 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "evidence",
+  "commands": ["ls"]
+}

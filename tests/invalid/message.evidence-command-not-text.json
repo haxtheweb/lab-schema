@@ -1,0 +1,11 @@
+{
+  "protocol": "hax-lab",
+  "version": 1,
+  "type": "evidence",
+  "request": "q7Lm2xV9-aB3kR0t",
+  "commands": [
+    {
+      "html": "<img src=x onerror=alert(1)>"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+node_modules/
+*.pem
+.claude/settings.local.json
+.env
