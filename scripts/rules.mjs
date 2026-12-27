@@ -220,6 +220,7 @@ export function supplierProblems(m, fileUrl) {
     ids.add(lab.id);
     textProblems(`${at}.name`, lab.name, 120, problems);
     textProblems(`${at}.description`, lab.description, 500, problems);
+    textProblems(`${at}.version`, lab.version, 0, problems);
     if (lab.author)
       textProblems(`${at}.author.name`, lab.author.name, 200, problems);
     // what gets loaded stays on this origin
@@ -227,10 +228,13 @@ export function supplierProblems(m, fileUrl) {
     if (typeof lab.icon === "string") address(`${at}.icon`, lab.icon, true);
     if (typeof lab.versions === "string") {
       // checked with a version in place, the way a host builds it
+      // (encodeURIComponent throws on a lone surrogate, reported above)
       const built = lab.versions.replaceAll(
         "{version}",
         encodeURIComponent(
-          typeof lab.version === "string" ? lab.version : "0.0.0",
+          typeof lab.version === "string" && !LONE.test(lab.version)
+            ? lab.version
+            : "0.0.0",
         ),
       );
       address(`${at}.versions`, built, true);

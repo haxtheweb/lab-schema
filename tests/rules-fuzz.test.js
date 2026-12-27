@@ -68,6 +68,8 @@ const hostile = fc.letrec((tie) => ({
     { depthSize: "small" },
     fc.anything(),
     fc.string({ unit: "binary", maxLength: 50 }),
+    // fast-check's strings never hold half a surrogate pair
+    fc.constantFrom("\ud800", "\udc00", "1.2.0\ud800"),
     fc.array(tie("node"), { maxLength: 3 }),
     fc.dictionary(fc.oneof(nasty, fc.string()), tie("node"), { maxKeys: 4 }),
   ),
@@ -131,8 +133,30 @@ test("a mutated base file with hostile values never throws", () => {
       examples: [
         [["default"], Object.create(null)],
         [["labs", 0, "version"], Object.create(null)],
+        // half a surrogate pair can't be URL-encoded into versions
+        // (haxtheweb/issues#3576, haxtheweb/issues#3577)
+        [["labs", 0, "version"], "\ud800"],
+        [["labs", 0, "version"], "\udc00"],
       ],
     },
+  );
+});
+
+test("a version with a lone surrogate is always a problem, and the only one", () => {
+  fc.assert(
+    fc.property(
+      fc.string({ maxLength: 10 }),
+      fc.constantFrom("\ud800", "\udbff", "\udc00", "\udfff"),
+      fc.string({ maxLength: 10 }),
+      (before, half, after) => {
+        const m = base();
+        m.labs[0].version = `${before}${half}${after}`;
+        assert.deepEqual(supplierProblems(m, FILE), [
+          "labs[0].version has a lone surrogate",
+        ]);
+      },
+    ),
+    fuzzConfig({ defaultSeed: 3009 }),
   );
 });
 
