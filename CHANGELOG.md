@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file. See [commit
 - Tags come from declared fields only: Reports progress, Reaches your computer, Asks for a camera, Own origin only, Cost.
 - `learner` is sent only where the Waypoint signs visitors in, and should differ for each lab supplier. The README names where labs live at Penn State.
 - Property tests for `scripts/rules.mjs` (fast-check, fixed seeds; `npm run test:fuzz` hunts). They found that a problem naming a value with no prototype threw; it no longer does.
+- `supplierProblems` reports a lab `version` with a lone surrogate instead of throwing.
